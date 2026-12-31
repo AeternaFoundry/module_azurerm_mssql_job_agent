@@ -38,6 +38,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.mssql_job_agents : (
+        can(regex("^[^?<>*%&:\\/?]{0,127}[^?<>*%&:\\/?. ]$", v.name))
+      )
+    ])
+    error_message = "must not contain any of ?<>*%&:\\/?, must not end with a space or a period and can't have more than 128 characters"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.mssql_job_agents : (
         can(regex("^(/[^/]+/[^/]+)+$", v.database_id))
       )
     ])
@@ -83,6 +91,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
